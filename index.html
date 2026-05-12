@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matias Varas — Ingeniero Civil en Informática</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:       #0b0b0a;
+    --paper-up:    #131312;
+    --paper-lift:  #1a1a19;
+    --ink:         #edeae3;
+    --ink-mid:     #888580;
+    --ink-ghost:   #4a4947;
+    --rule:        rgba(237,234,227,0.06);
+    --rule-mid:    rgba(237,234,227,0.11);
+    --rule-hi:     rgba(237,234,227,0.2);
+    --mark:        #c8954a;
+    --mark-bg:     rgba(200,149,74,0.08);
+    --mark-border: rgba(200,149,74,0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.7;
+  }
+
+  .app {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  /* ── HERO COLUMN ── */
+  .hero-col {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    transition: width 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.9s ease;
+    border-right: 1px solid transparent;
+  }
+
+  .app.split .hero-col {
+    width: 50%;
+    border-right-color: var(--rule-mid);
+  }
+
+  .hero-inner {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3.5rem 3.5rem 7rem 4rem;
+    max-width: 680px;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 0.85rem;
+    background: var(--mark-bg);
+    border: 1px solid var(--mark-border);
+    border-radius: 3px;
+    font-size: 0.67rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mark);
+    width: fit-content;
+    margin-bottom: 2.5rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    opacity: 0;
+    animation: fadeUp 0.6s ease 0.1s forwards;
+  }
+
+  .hero-badge .dot {
+    width: 5px; height: 5px;
+    background: var(--mark);
+    border-radius: 50%;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  .hero-name {
+    font-size: clamp(2.8rem, 5.5vw, 5rem);
+    line-height: 1.0;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    margin-bottom: 1.75rem;
+    color: var(--ink);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+    transition: font-size 0.9s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .app.split .hero-name { font-size: clamp(1.9rem, 2.6vw, 3rem); }
+
+  .name-ghost { font-weight: 300; color: var(--ink-ghost); letter-spacing: -0.02em; }
+
+  .hero-subtitle {
+    font-size: 0.93rem;
+    color: var(--ink-mid);
+    max-width: 520px;
+    line-height: 1.85;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.35s forwards;
+    transition: font-size 0.5s ease, max-width 0.9s ease;
+  }
+
+  .app.split .hero-subtitle { font-size: 0.83rem; max-width: 100%; }
+
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.5s forwards;
+  }
+
+  .hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.42rem 0.85rem;
+    border: 1px solid var(--rule-mid);
+    border-radius: 3px;
+    color: var(--ink-mid);
+    text-decoration: none;
+    font-size: 0.76rem;
+    transition: border-color 0.2s, color 0.2s, font-size 0.5s, padding 0.5s;
+    background: var(--paper-up);
+    white-space: nowrap;
+  }
+
+  .app.split .hero-link { font-size: 0.7rem; padding: 0.36rem 0.7rem; }
+  .hero-link:hover { border-color: var(--rule-hi); color: var(--ink); }
+  .hero-link svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  /* Bottom bar of hero */
+  .hero-bottom {
+    position: absolute;
+    bottom: 2.5rem;
+    left: 4rem;
+    right: 3.5rem;
+  }
+
+  .hero-cta {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    opacity: 1;
+    transition: opacity 0.35s ease;
+  }
+
+  .app.split .hero-cta { opacity: 0; pointer-events: none; }
+
+  .cta-line {
+    width: 1px; height: 30px;
+    background: linear-gradient(to bottom, var(--mark), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  .cta-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-ghost);
+  }
+
+  .hero-indicator {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.4s ease 0.5s, transform 0.4s ease 0.5s;
+    pointer-events: none;
+  }
+
+  .app.split .hero-indicator {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: all;
+  }
+
+  .ind-counter {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.1em;
+    color: var(--ink-ghost);
+    margin-bottom: 0.2rem;
+  }
+
+  .ind-counter em { font-style: normal; color: var(--mark); }
+
+  .ind-name {
+    font-size: 0.78rem;
+    color: var(--ink-mid);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── CONTENT COLUMN ── */
+  .content-col {
+    position: absolute;
+    right: 0; top: 0;
+    width: 50%;
+    height: 100%;
+    overflow-y: scroll;
+    scroll-snap-type: y mandatory;
+    scrollbar-width: none;
+    opacity: 0;
+    transform: translateX(20px);
+    transition: opacity 0.5s ease 0.38s,
+                transform 0.7s cubic-bezier(0.16,1,0.3,1) 0.3s;
+    pointer-events: none;
+  }
+
+  .content-col::-webkit-scrollbar { display: none; }
+
+  .app.split .content-col {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: all;
+  }
+
+  /* ── SECTIONS ── */
+  .section {
+    height: 100vh;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 3rem 3.5rem;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .sec-inner {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.16,1,0.3,1);
+  }
+
+  .section.active .sec-inner { opacity: 1; transform: translateY(0); }
+
+  .section-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: 0.6rem;
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+    color: var(--mark);
+    margin-bottom: 2rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 2px; height: 12px;
+    background: var(--mark);
+    border-radius: 1px;
+  }
+
+  /* ── EDUCATION ── */
+  .edu-card {
+    background: var(--paper-up);
+    border: 1px solid var(--rule-mid);
+    border-radius: 5px;
+    padding: 2rem;
+    transition: border-color 0.2s;
+  }
+
+  .edu-card:hover { border-color: var(--rule-hi); }
+
+  .edu-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.5rem;
+  }
+
+  .edu-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .edu-location { color: var(--ink-mid); font-size: 0.77rem; margin-top: 0.2rem; }
+
+  .edu-grade {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    background: var(--mark-bg);
+    border: 1px solid var(--mark-border);
+    border-radius: 3px;
+    color: var(--mark);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .edu-courses { display: flex; flex-wrap: wrap; gap: 0.28rem; margin-top: 1.25rem; }
+
+  .course-tag {
+    padding: 0.18rem 0.58rem;
+    background: var(--paper-lift);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    font-size: 0.68rem;
+    color: var(--ink-mid);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .course-tag:hover { border-color: var(--rule-mid); color: var(--ink); }
+
+  /* ── EXPERIENCE ── */
+  .exp-role {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.7rem;
+    color: var(--ink);
+    line-height: 1.15;
+    margin-bottom: 0.3rem;
+  }
+
+  .exp-company { color: var(--mark); font-size: 0.82rem; font-weight: 600; margin-bottom: 0.25rem; }
+
+  .exp-date {
+    display: inline-flex;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.69rem;
+    color: var(--ink-ghost);
+    padding: 0.16rem 0.52rem;
+    background: var(--paper-up);
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+    margin-bottom: 1.75rem;
+  }
+
+  .exp-desc { color: var(--ink-mid); font-size: 0.83rem; line-height: 1.85; }
+
+  .exp-desc li {
+    margin-bottom: 0.48rem;
+    list-style: none;
+    position: relative;
+    padding-left: 1.1rem;
+  }
+
+  .exp-desc li::before { content: '–'; position: absolute; left: 0; color: var(--ink-ghost); }
+
+  /* ── SKILLS ── */
+  .skills-matrix {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule-mid);
+    border: 1px solid var(--rule-mid);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .skill-cell {
+    background: var(--paper-up);
+    padding: 1.5rem;
+    transition: background 0.2s;
+  }
+
+  .skill-cell:hover { background: var(--paper-lift); }
+
+  .skill-cat-title {
+    font-size: 0.58rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--ink-ghost);
+    margin-bottom: 0.85rem;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 0.28rem; }
+
+  .skill-tag {
+    padding: 0.2rem 0.52rem;
+    background: var(--paper-lift);
+    border: 1px solid var(--rule-mid);
+    border-radius: 2px;
+    font-size: 0.68rem;
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--ink-mid);
+    transition: border-color 0.2s, color 0.2s;
+    cursor: default;
+  }
+
+  .skill-tag:hover { border-color: var(--mark-border); color: var(--mark); }
+
+  /* ── PROJECTS ── */
+  .projects-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--rule-mid);
+    border: 1px solid var(--rule-mid);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+
+  .project-item {
+    background: var(--paper-up);
+    padding: 1.4rem 1.5rem;
+    transition: background 0.2s;
+  }
+
+  .project-item:hover { background: var(--paper-lift); }
+
+  .project-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    margin-bottom: 0.35rem;
+  }
+
+  .project-desc { color: var(--ink-mid); font-size: 0.78rem; line-height: 1.65; margin-bottom: 0.65rem; }
+
+  .project-tech { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+
+  .project-tech span {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.64rem;
+    padding: 0.1rem 0.42rem;
+    background: var(--paper-lift);
+    border: 1px solid var(--rule-mid);
+    border-radius: 2px;
+    color: var(--ink-ghost);
+  }
+
+  /* ── CERTS + INTERESTS ── */
+  .cert-item {
+    background: var(--paper-up);
+    border: 1px solid var(--rule-mid);
+    border-radius: 5px;
+    padding: 1.4rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    margin-bottom: 2rem;
+    transition: border-color 0.2s;
+  }
+
+  .cert-item:hover { border-color: var(--rule-hi); }
+
+  .cert-icon {
+    width: 40px; height: 40px;
+    border-radius: 4px;
+    background: var(--paper-lift);
+    border: 1px solid var(--rule-mid);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  .cert-name { font-size: 0.86rem; font-weight: 600; color: var(--ink); margin-bottom: 0.15rem; }
+  .cert-meta { font-size: 0.74rem; color: var(--ink-mid); }
+
+  .interests-chips { display: flex; flex-wrap: wrap; gap: 0.38rem; }
+
+  .chip {
+    display: flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.38rem 0.82rem;
+    background: var(--paper-up);
+    border: 1px solid var(--rule-mid);
+    border-radius: 3px;
+    font-size: 0.77rem;
+    color: var(--ink-mid);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .chip:hover { border-color: var(--rule-hi); color: var(--ink); }
+  .chip span { font-size: 0.82rem; opacity: 0.7; }
+
+  /* ── NAV DOTS ── */
+  .nav-dots {
+    position: fixed;
+    right: 1.2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease 0.7s;
+  }
+
+  .app.split .nav-dots { opacity: 1; pointer-events: all; }
+
+  .nav-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--ink-ghost);
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    transition: background 0.25s, transform 0.25s, border-radius 0.25s, height 0.25s;
+    display: block;
+  }
+
+  .nav-dot:hover { background: var(--ink-mid); transform: scale(1.6); }
+
+  .nav-dot.active {
+    background: var(--mark);
+    height: 14px;
+    border-radius: 2px;
+    transform: none;
+  }
+
+  /* ── KEYFRAMES ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: 0.3; }
+  }
+
+  @keyframes scrollLine {
+    0%, 100% { opacity: 0.18; transform: scaleY(0.5); }
+    50%       { opacity: 0.55; transform: scaleY(1); }
+  }
+
+  /* ── TABLET ── */
+  @media (max-width: 1024px) and (min-width: 768px) {
+    .hero-inner { padding: 2.5rem 2.5rem 6rem 2.5rem; }
+    .hero-bottom { left: 2.5rem; right: 2.5rem; }
+    .section { padding: 2.5rem; }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 767px) {
+    html, body { height: auto; overflow: auto; }
+
+    .app { position: relative; height: auto; overflow: visible; }
+
+    .hero-col {
+      position: relative !important;
+      width: 100% !important;
+      height: 100svh;
+      border-right: none !important;
+      transition: none !important;
+    }
+
+    .hero-inner {
+      padding: 3rem 1.5rem 6rem;
+      max-width: 100%;
+    }
+
+    .hero-bottom { left: 1.5rem; right: 1.5rem; }
+
+    .hero-name { font-size: clamp(2.4rem, 9vw, 3.2rem) !important; transition: none !important; }
+    .hero-subtitle { font-size: 0.88rem !important; max-width: 100% !important; }
+    .hero-link { font-size: 0.74rem !important; }
+
+    .hero-cta { opacity: 1 !important; }
+    .hero-indicator { display: none; }
+
+    .content-col {
+      position: relative !important;
+      width: 100% !important;
+      height: auto !important;
+      overflow: visible !important;
+      opacity: 1 !important;
+      transform: none !important;
+      pointer-events: all !important;
+      scroll-snap-type: none !important;
+    }
+
+    .section {
+      height: auto !important;
+      padding: 3.5rem 1.5rem !important;
+      scroll-snap-align: unset !important;
+      scroll-snap-stop: unset !important;
+      border-top: 1px solid var(--rule);
+      border-bottom: none !important;
+    }
+
+    .sec-inner { opacity: 1 !important; transform: none !important; }
+
+    .skills-matrix { grid-template-columns: 1fr !important; }
+    .nav-dots { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div id="app" class="app">
+
+  <!-- LEFT: HERO -->
+  <div class="hero-col" id="heroCol">
+    <div class="hero-inner">
+      <div class="hero-badge"><span class="dot"></span>Disponibilidad Inmediata</div>
+      <h1 class="hero-name">
+        Matias Varas<br>
+        <span class="name-ghost">Aquin.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Ingeniero Civil en Informática egresado de la Universidad Católica del Maule.
+        Sólidos conocimientos en programación, bases de datos y metodologías ágiles,
+        enfocado en crear soluciones tecnológicas que optimicen procesos y generen valor real.
+      </p>
+      <div class="hero-links">
+        <a href="mailto:matias.varas62@gmail.com" class="hero-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          matias.varas62@gmail.com
+        </a>
+        <a href="tel:+56965279299" class="hero-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          +56 9 6527 9299
+        </a>
+        <a href="https://linkedin.com/in/matias-varas-aq" target="_blank" class="hero-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          LinkedIn
+        </a>
+        <a href="https://github.com/Matias-V823" target="_blank" class="hero-link">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+          GitHub
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="hero-cta">
+        <div class="cta-line"></div>
+        <span class="cta-text">scroll para explorar</span>
+      </div>
+      <div class="hero-indicator">
+        <div class="ind-counter"><em id="indNum">01</em> / 07</div>
+        <div class="ind-name" id="indName">Educación</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: CONTENT -->
+  <div class="content-col" id="contentCol">
+
+    <!-- 01 Educación -->
+    <div class="section" data-i="0" data-n="Educación">
+      <div class="sec-inner">
+        <div class="section-label">Educación</div>
+        <div class="edu-card">
+          <div class="edu-header">
+            <div>
+              <div class="edu-title">Ingeniería Civil en Informática</div>
+              <div class="edu-location">Universidad Católica del Maule · Talca, Chile · 2025</div>
+            </div>
+            <div class="edu-grade">Nota: 7.0</div>
+          </div>
+          <div class="edu-courses">
+            <span class="course-tag">Análisis de Datos</span>
+            <span class="course-tag">Inteligencia Artificial</span>
+            <span class="course-tag">Desarrollo de Software</span>
+            <span class="course-tag">Bases de Datos</span>
+            <span class="course-tag">Seguridad de la Información</span>
+            <span class="course-tag">Metodologías Ágiles</span>
+            <span class="course-tag">Gestión de Proyectos</span>
+            <span class="course-tag">Investigación de Operaciones</span>
+            <span class="course-tag">Sistemas de Información</span>
+            <span class="course-tag">Cálculo Aplicado</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 02 NETaxion -->
+    <div class="section" data-i="1" data-n="NETaxion">
+      <div class="sec-inner">
+        <div class="section-label">Experiencia</div>
+        <div class="exp-role">Analista de Innovación</div>
+        <div class="exp-company">NETaxion</div>
+        <div class="exp-date">Jul 2025 — Mar 2026</div>
+        <ul class="exp-desc">
+          <li>Diseño y desarrollo de un sistema de monitoreo y troubleshooting en mapa 3D para flotas autónomas en faenas de Anglo American, con integración de múltiples fuentes de telemetría de red e interpolación de movimiento en tiempo real.</li>
+          <li>Desarrollo de aplicación móvil en React Native para monitoreo de personal en terreno y gestión de incidentes, integrada con ServiceNow.</li>
+          <li>Desarrollo de software end-to-end: análisis de requerimientos, diseño de arquitectura, implementación, pruebas y despliegue en producción.</li>
+          <li>Definición de estándares de desarrollo y esquemas de CI/CD para el equipo.</li>
+          <li>Trabajo colaborativo con equipos multidisciplinarios para alinear soluciones tecnológicas con necesidades operacionales.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 03 Forcast -->
+    <div class="section" data-i="2" data-n="Forcast">
+      <div class="sec-inner">
+        <div class="section-label">Experiencia</div>
+        <div class="exp-role">Desarrollador de Software</div>
+        <div class="exp-company">Forcast — Práctica</div>
+        <div class="exp-date">Oct 2024 — Feb 2025</div>
+        <ul class="exp-desc">
+          <li>Planificación técnica y desarrollo frontend de una aplicación móvil con integración de IA.</li>
+          <li>Migración completa de un proyecto legacy a una versión moderna de React Native.</li>
+          <li>Implementación de nuevas funcionalidades y optimización de rendimiento.</li>
+          <li>Ejecución de procesos de QA funcionales, detección y corrección de bugs.</li>
+          <li>Trabajo colaborativo en entornos ágiles con diseñadores y desarrolladores.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 04 UCM -->
+    <div class="section" data-i="3" data-n="Docencia">
+      <div class="sec-inner">
+        <div class="section-label">Experiencia</div>
+        <div class="exp-role">Ayudante de Sistemas Operativos</div>
+        <div class="exp-company">Universidad Católica del Maule</div>
+        <div class="exp-date">Ago — Dic 2023</div>
+        <ul class="exp-desc">
+          <li>Colaboración con el profesor titular en enseñanza de gestión de memoria RAM, planificadores de procesos, Linux y semáforos.</li>
+          <li>Instrucción en fundamentos del lenguaje C.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 05 Habilidades -->
+    <div class="section" data-i="4" data-n="Habilidades">
+      <div class="sec-inner">
+        <div class="section-label">Habilidades Técnicas</div>
+        <div class="skills-matrix">
+          <div class="skill-cell">
+            <div class="skill-cat-title">Frontend</div>
+            <div class="skill-tags">
+              <span class="skill-tag">React</span><span class="skill-tag">React Native</span>
+              <span class="skill-tag">TypeScript</span><span class="skill-tag">JavaScript</span>
+              <span class="skill-tag">HTML</span><span class="skill-tag">CSS</span>
+              <span class="skill-tag">Tailwind</span><span class="skill-tag">Vite</span>
+            </div>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-cat-title">Backend</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Node.js</span><span class="skill-tag">NestJS</span>
+              <span class="skill-tag">.NET</span><span class="skill-tag">Java</span>
+              <span class="skill-tag">C#</span><span class="skill-tag">Python</span>
+            </div>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-cat-title">Bases de Datos</div>
+            <div class="skill-tags">
+              <span class="skill-tag">PostgreSQL</span><span class="skill-tag">SQL Server</span>
+              <span class="skill-tag">MongoDB</span><span class="skill-tag">Firebase</span>
+              <span class="skill-tag">SQL</span>
+            </div>
+          </div>
+          <div class="skill-cell">
+            <div class="skill-cat-title">DevOps & Infra</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Docker</span><span class="skill-tag">CI/CD</span>
+              <span class="skill-tag">NGINX</span><span class="skill-tag">Linux</span>
+              <span class="skill-tag">Pipelines</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 06 Proyectos -->
+    <div class="section" data-i="5" data-n="Proyectos">
+      <div class="sec-inner">
+        <div class="section-label">Proyectos Destacados</div>
+        <div class="projects-list">
+          <div class="project-item">
+            <div class="project-title">Reconocimiento Facial</div>
+            <p class="project-desc">App móvil con reconocimiento facial para consulta de antecedentes, usando DeepFace en Python.</p>
+            <div class="project-tech"><span>React Native</span><span>Django</span><span>PostgreSQL</span><span>DeepFace</span></div>
+          </div>
+          <div class="project-item">
+            <div class="project-title">Gestión Inmobiliaria</div>
+            <p class="project-desc">Plataforma full stack MVP con autenticación Keycloak, almacenamiento MinIO e infraestructura completamente contenerizada.</p>
+            <div class="project-tech"><span>React</span><span>NestJS</span><span>Tailwind</span><span>Docker</span><span>Keycloak</span><span>MinIO</span></div>
+          </div>
+          <div class="project-item">
+            <div class="project-title">Proyectos Web</div>
+            <p class="project-desc">Múltiples proyectos en GitHub: sitios estáticos, apps dinámicas con bases de datos, consumo y desarrollo de APIs REST.</p>
+            <div class="project-tech"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>REST APIs</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 07 Más -->
+    <div class="section" data-i="6" data-n="Más">
+      <div class="sec-inner">
+        <div class="section-label">Certificaciones</div>
+        <div class="cert-item">
+          <div class="cert-icon">🎓</div>
+          <div>
+            <div class="cert-name">Oracle Next Education F2 T6 — Back-end</div>
+            <div class="cert-meta">286 horas · Programa completo de formación back-end</div>
+          </div>
+        </div>
+        <div class="section-label" style="margin-bottom:1.25rem;">Intereses</div>
+        <div class="interests-chips">
+          <div class="chip"><span>⚽</span> Deportes en equipo</div>
+          <div class="chip"><span>🏋️</span> Gimnasio</div>
+          <div class="chip"><span>📖</span> Lectura</div>
+          <div class="chip"><span>🚀</span> Crecimiento Personal</div>
+          <div class="chip"><span>♟️</span> Ajedrez</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- NAV DOTS -->
+  <div class="nav-dots" id="navDots"></div>
+
+</div>
+<script>
+  const app       = document.getElementById('app');
+  const heroCol   = document.getElementById('heroCol');
+  const content   = document.getElementById('contentCol');
+  const dotsWrap  = document.getElementById('navDots');
+  const indNum    = document.getElementById('indNum');
+  const indName   = document.getElementById('indName');
+  const sections  = Array.from(content.querySelectorAll('.section'));
+
+  let split = false;
+  const mobile = () => window.innerWidth < 768;
+
+  sections.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.className = 'nav-dot';
+    b.setAttribute('aria-label', s.dataset.n);
+    b.addEventListener('click', () => {
+      if (!split) activate();
+      const go = () => s.scrollIntoView({ behavior: 'smooth' });
+      split ? go() : setTimeout(go, 920);
+    });
+    dotsWrap.appendChild(b);
+  });
+
+  const dots = Array.from(dotsWrap.querySelectorAll('.nav-dot'));
+
+  function setActive(i, name) {
+    dots.forEach((d, j) => d.classList.toggle('active', j === i));
+    if (indNum) indNum.textContent = String(i + 1).padStart(2, '0');
+    if (indName) indName.textContent = name;
+  }
+
+  setActive(0, sections[0]?.dataset.n || '');
+
+  function activate() {
+    if (split || mobile()) return;
+    split = true;
+    app.classList.add('split');
+  }
+
+  function deactivate() {
+    if (!split) return;
+    split = false;
+    app.classList.remove('split');
+  }
+
+  heroCol.addEventListener('wheel', e => {
+    if (mobile()) return;
+    e.preventDefault();
+    if (e.deltaY > 0) activate();
+  }, { passive: false });
+
+  content.addEventListener('wheel', e => {
+    if (mobile()) return;
+    if (content.scrollTop <= 0 && e.deltaY < 0) deactivate();
+  }, { passive: true });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+        entry.target.classList.add('active');
+        setActive(+entry.target.dataset.i, entry.target.dataset.n);
+      } else if (!entry.isIntersecting) {
+        entry.target.classList.remove('active');
+      }
+    });
+  }, { root: content, threshold: [0, 0.4] });
+
+  sections.forEach(s => obs.observe(s));
+
+  let ty = 0;
+  heroCol.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  heroCol.addEventListener('touchend', e => {
+    if (ty - e.changedTouches[0].clientY > 40) activate();
+  }, { passive: true });
+
+  content.addEventListener('touchstart', e => { ty = e.touches[0].clientY; }, { passive: true });
+  content.addEventListener('touchend', e => {
+    if (e.changedTouches[0].clientY - ty > 40 && content.scrollTop <= 0) deactivate();
+  }, { passive: true });
+
+  document.addEventListener('keydown', e => {
+    if (mobile()) return;
+    if ((e.key === 'ArrowDown' || e.key === ' ') && !split) { e.preventDefault(); activate(); }
+    if (e.key === 'ArrowUp' && split && content.scrollTop <= 0) { e.preventDefault(); deactivate(); }
+  });
+</script>
+</body>
+</html>
